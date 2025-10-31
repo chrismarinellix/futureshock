@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futureshock - Confidential</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .lock-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .lock-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        h1 {
+            color: #2d3748;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        h2 {
+            color: #4a5568;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .pin-input {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .pin-input input {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #cbd5e0;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .pin-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin: 10px 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #718096;
+        }
+
+        .error {
+            color: #e53e3e;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .success {
+            color: #38a169;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .content-section {
+            margin: 30px 0;
+            padding: 25px;
+            background: #f7fafc;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .locked-section {
+            background: #edf2f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px dashed #cbd5e0;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        .important-box {
+            background: #fff5f5;
+            border-left: 4px solid #e53e3e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .tip-box {
+            background: #f0fff4;
+            border-left: 4px solid #38a169;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .action-item {
+            background: #ebf8ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        strong {
+            color: #2d3748;
+        }
+
+        .section-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header p {
+            color: #718096;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .pin-input input {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect } = React;
+
+        function EstatePlanningGuide() {
+            // Load codes from localStorage or use defaults
+            const getStoredCodes = () => {
+                const stored = localStorage.getItem('futureshock_codes');
+                if (stored) {
+                    try {
+                        return JSON.parse(stored);
+                    } catch (e) {
+                        return {
+                            main: '24747',
+                            caroline: '1234',
+                            lisa: '5678',
+                            brothers: '9012'
+                        };
+                    }
+                }
+                return {
+                    main: '24747',
+                    caroline: '1234',
+                    lisa: '5678',
+                    brothers: '9012'
+                };
+            };
+
+            const [mainUnlocked, setMainUnlocked] = useState(false);
+            const [carolineUnlocked, setCarolineUnlocked] = useState(false);
+            const [lisaUnlocked, setLisaUnlocked] = useState(false);
+            const [brothersUnlocked, setBrothersUnlocked] = useState(false);
+            const [currentPin, setCurrentPin] = useState(['', '', '', '', '']);
+            const [error, setError] = useState('');
+            const [success, setSuccess] = useState('');
+            const [unlockingSection, setUnlockingSection] = useState('main');
+            const [showAdmin, setShowAdmin] = useState(false);
+            const [codes, setCodes] = useState(getStoredCodes());
+            const [newCodes, setNewCodes] = useState({
+                main: '',
+                caroline: '',
+                lisa: '',
+                brothers: ''
+            });
+
+            const inputRefs = [useRef(), useRef(), useRef(), useRef(), useRef()];
+
+            useEffect(() => {
+                if (inputRefs[0].current) {
+                    inputRefs[0].current.focus();
+                }
+            }, [unlockingSection]);
+
+            const handlePinChange = (index, value) => {
+                if (value.length > 1) value = value[0];
+                if (!/^\d*$/.test(value)) return;
+
+                const newPin = [...currentPin];
+                newPin[index] = value;
+                setCurrentPin(newPin);
+                setError('');
+                setSuccess('');
+
+                if (value && index < 4) {
+                    inputRefs[index + 1].current.focus();
+                }
+            };
+
+            const handleKeyDown = (index, e) => {
+                if (e.key === 'Backspace' && !currentPin[index] && index > 0) {
+                    inputRefs[index - 1].current.focus();
+                }
+            };
+
+            const verifyPin = () => {
+                const enteredPin = currentPin.join('');
+
+                if (unlockingSection === 'main' && enteredPin === codes.main) {
+                    setMainUnlocked(true);
+                    setError('');
+                } else if (unlockingSection === 'admin' && enteredPin === codes.main) {
+                    setShowAdmin(true);
+                    setError('');
+                } else if (unlockingSection === 'caroline' && enteredPin === codes.caroline) {
+                    setCarolineUnlocked(true);
+                    setError('');
+                } else if (unlockingSection === 'lisa' && enteredPin === codes.lisa) {
+                    setLisaUnlocked(true);
+                    setError('');
+                } else if (unlockingSection === 'brothers' && enteredPin === codes.brothers) {
+                    setBrothersUnlocked(true);
+                    setError('');
+                } else {
+                    setError('Incorrect PIN. Please try again.');
+                }
+
+                setCurrentPin(['', '', '', '', '']);
+                if (inputRefs[0].current) {
+                    inputRefs[0].current.focus();
+                }
+            };
+
+            const saveCodes = () => {
+                // Validate all codes are 4-5 digits
+                const validations = {
+                    main: newCodes.main.length >= 4 && newCodes.main.length <= 5,
+                    caroline: newCodes.caroline.length >= 4 && newCodes.caroline.length <= 5,
+                    lisa: newCodes.lisa.length >= 4 && newCodes.lisa.length <= 5,
+                    brothers: newCodes.brothers.length >= 4 && newCodes.brothers.length <= 5
+                };
+
+                if (!Object.values(validations).every(v => v)) {
+                    setError('All codes must be 4-5 digits');
+                    return;
+                }
+
+                const updatedCodes = {
+                    main: newCodes.main,
+                    caroline: newCodes.caroline,
+                    lisa: newCodes.lisa,
+                    brothers: newCodes.brothers
+                };
+
+                localStorage.setItem('futureshock_codes', JSON.stringify(updatedCodes));
+                setCodes(updatedCodes);
+                setSuccess('Codes updated successfully! Please remember your new codes.');
+                setError('');
+
+                // Reset form
+                setNewCodes({
+                    main: '',
+                    caroline: '',
+                    lisa: '',
+                    brothers: ''
+                });
+            };
+
+            const renderPinInput = (title) => (
+                <div className="lock-screen">
+                    <div className="lock-icon">🔒</div>
+                    <h2>{title}</h2>
+                    <div className="pin-input">
+                        {currentPin.map((digit, index) => (
+                            <input
+                                key={index}
+                                ref={inputRefs[index]}
+                                type="password"
+                                maxLength="1"
+                                value={digit}
+                                onChange={(e) => handlePinChange(index, e.target.value)}
+                                onKeyDown={(e) => handleKeyDown(index, e)}
+                            />
+                        ))}
+                    </div>
+                    <button className="btn" onClick={verifyPin}>Unlock</button>
+                    {error && <div className="error">{error}</div>}
+                </div>
+            );
+
+            const renderAdminSection = () => (
+                <div className="content-section">
+                    <h2>Admin Panel - Code Management</h2>
+                    <p style={{marginBottom: '20px'}}>Update the PIN codes for each section. All codes must be 4-5 digits.</p>
+
+                    <div className="action-item">
+                        <h3>Change PIN Codes</h3>
+                        <div style={{display: 'grid', gap: '15px'}}>
+                            <div>
+                                <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>
+                                    Master PIN (Main & Admin Access):
+                                </label>
+                                <input
+                                    type="password"
+                                    value={newCodes.main}
+                                    onChange={(e) => setNewCodes({...newCodes, main: e.target.value.replace(/\D/g, '').slice(0, 5)})}
+                                    placeholder="Enter 4-5 digit code"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        fontSize: '16px',
+                                        border: '2px solid #cbd5e0',
+                                        borderRadius: '5px'
+                                    }}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>
+                                    Caroline Section PIN:
+                                </label>
+                                <input
+                                    type="password"
+                                    value={newCodes.caroline}
+                                    onChange={(e) => setNewCodes({...newCodes, caroline: e.target.value.replace(/\D/g, '').slice(0, 5)})}
+                                    placeholder="Enter 4-5 digit code"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        fontSize: '16px',
+                                        border: '2px solid #cbd5e0',
+                                        borderRadius: '5px'
+                                    }}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>
+                                    Lisa Section PIN:
+                                </label>
+                                <input
+                                    type="password"
+                                    value={newCodes.lisa}
+                                    onChange={(e) => setNewCodes({...newCodes, lisa: e.target.value.replace(/\D/g, '').slice(0, 5)})}
+                                    placeholder="Enter 4-5 digit code"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        fontSize: '16px',
+                                        border: '2px solid #cbd5e0',
+                                        borderRadius: '5px'
+                                    }}
+                                />
+                            </div>
+
+                            <div>
+                                <label style={{display: 'block', marginBottom: '5px', fontWeight: '500'}}>
+                                    Brothers Section PIN:
+                                </label>
+                                <input
+                                    type="password"
+                                    value={newCodes.brothers}
+                                    onChange={(e) => setNewCodes({...newCodes, brothers: e.target.value.replace(/\D/g, '').slice(0, 5)})}
+                                    placeholder="Enter 4-5 digit code"
+                                    style={{
+                                        width: '100%',
+                                        padding: '10px',
+                                        fontSize: '16px',
+                                        border: '2px solid #cbd5e0',
+                                        borderRadius: '5px'
+                                    }}
+                                />
+                            </div>
+                        </div>
+
+                        <div style={{marginTop: '20px'}}>
+                            <button className="btn" onClick={saveCodes}>Save New Codes</button>
+                            <button className="btn btn-secondary" onClick={() => setShowAdmin(false)}>Cancel</button>
+                        </div>
+
+                        {success && <div className="success">{success}</div>}
+                        {error && <div className="error">{error}</div>}
+                    </div>
+
+                    <div className="important-box" style={{marginTop: '20px'}}>
+                        <h3>Important Notes:</h3>
+                        <ul>
+                            <li>The Master PIN controls access to both the main document and this admin panel</li>
+                            <li>Codes are stored in your browser's local storage</li>
+                            <li>If you clear your browser data, codes will reset to defaults</li>
+                            <li>Make sure to remember your new codes - there is no recovery option</li>
+                            <li>Write down your codes and store them securely</li>
+                        </ul>
+                    </div>
+                </div>
+            );
+
+            if (!mainUnlocked) {
+                return (
+                    <div className="container">
+                        {renderPinInput('Futureshock - Enter Master PIN')}
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>Futureshock</h1>
+                        <p><strong>CONFIDENTIAL DOCUMENT</strong></p>
+                        <p>Estate Planning Preparation Guide</p>
+                    </div>
+
+                    <div className="important-box">
+                        <h3>⚠️ IMPORTANT NOTICE</h3>
+                        <p><strong>This is NOT a legal will.</strong> This document is designed to help you prepare for your meeting with an estate planning lawyer. Only a properly executed will, drafted by a qualified lawyer and witnessed according to Australian law, will be legally binding.</p>
+                    </div>
+
+                    <div className="content-section">
+                        <h2>Your Current Situation - Summary</h2>
+
+                        <h3>Background:</h3>
+                        <ul>
+                            <li><strong>Previous relationship with Lisa:</strong> ~20 years (2001-2021 approx), built assets together</li>
+                            <li><strong>Assets at separation from Lisa:</strong> $700,000</li>
+                            <li><strong>Current relationship:</strong> Married to Caroline (not working out)</li>
+                            <li><strong>Current pension/super:</strong> $4,000/month</li>
+                            <li><strong>Primary asset:</strong> House (appears to be in your and Caroline's names)</li>
+                        </ul>
+
+                        <h3>Your Primary Goals:</h3>
+                        <ol>
+                            <li><strong>Ensure Lisa is financially secure</strong> - she contributed to building the $700k</li>
+                            <li><strong>Prevent Caroline's children from benefiting</strong> from assets built with Lisa</li>
+                            <li><strong>Transfer pension income to Lisa</strong> after your death (currently goes to Caroline by law)</li>
+                            <li><strong>Balance fairness</strong> - secure Lisa's future without destroying Caroline's life</li>
+                        </ol>
+                    </div>
+
+                    <div className="content-section">
+                        <h2>Critical Legal Issues to Discuss with Your Lawyer</h2>
+
+                        <div className="action-item">
+                            <h3>1. Superannuation/Pension Death Benefits</h3>
+                            <p><strong>CRITICAL:</strong> Your $4k/month pension does NOT automatically go through your will.</p>
+                            <ul>
+                                <li>Superannuation is controlled by the fund trustee or binding death benefit nominations</li>
+                                <li>Your lawyer needs to determine: Is this super-based? Government pension? Private pension?</li>
+                                <li><strong>Action:</strong> File a Binding Death Benefit Nomination (BDBN) directing super to Lisa if possible</li>
+                                <li>Lisa may qualify as a financial dependant if you can prove interdependency relationship</li>
+                                <li>Documentation needed: Evidence of ongoing financial support, emotional support, shared activities with Lisa</li>
+                            </ul>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>2. Property Ownership Structure</h3>
+                            <p><strong>CRITICAL:</strong> How is the house titled?</p>
+                            <ul>
+                                <li><strong>If Joint Tenants:</strong> The house automatically goes to Caroline regardless of your will (right of survivorship)</li>
+                                <li><strong>If Tenants in Common:</strong> Your share can go through your will</li>
+                                <li><strong>Action Required:</strong> If currently Joint Tenants, you MUST sever the joint tenancy and convert to Tenants in Common</li>
+                                <li>Once converted, your 50% share can be directed via your will</li>
+                            </ul>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>3. Family Provision Claims Risk</h3>
+                            <p><strong>WARNING:</strong> Caroline can challenge your will under state Family Provision legislation</p>
+                            <ul>
+                                <li>As your spouse, Caroline has strong legal standing to claim maintenance from your estate</li>
+                                <li>Courts consider: length of marriage, contributions, financial needs, age, health</li>
+                                <li>Your lawyer should draft the will to minimize successful challenge</li>
+                                <li>Consider: Including a statement of reasons for your decisions</li>
+                            </ul>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>4. Lisa's Legal Status</h3>
+                            <p><strong>Issue:</strong> Lisa is not your spouse, so limited automatic rights</p>
+                            <ul>
+                                <li>She may have standing if you can prove interdependency relationship</li>
+                                <li>Evidence needed: Financial support, shared social activities, duration of relationship post-separation</li>
+                                <li>Your lawyer can structure the will to provide for her while documenting the rationale</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="content-section">
+                        <h2>Recommended Estate Planning Strategy</h2>
+
+                        <div className="tip-box">
+                            <h3>✅ Option 1: Testamentary Trust (RECOMMENDED)</h3>
+                            <p><strong>Best for your situation because:</strong></p>
+                            <ul>
+                                <li>Provides ongoing income to Lisa without requiring house sale immediately</li>
+                                <li>Protects assets from Caroline's children</li>
+                                <li>Offers tax advantages for beneficiaries</li>
+                                <li>Gives trustee flexibility to respond to circumstances</li>
+                                <li>Can include provisions to force sale if Caroline doesn't cooperate</li>
+                            </ul>
+
+                            <h4>How it works:</h4>
+                            <ol>
+                                <li>Your will establishes a testamentary trust</li>
+                                <li>Your 50% of house (and other assets) go into trust</li>
+                                <li>Lisa named as primary beneficiary</li>
+                                <li>Trust can generate income by:
+                                    <ul>
+                                        <li>Renting Caroline's interest (if house sold)</li>
+                                        <li>Forcing sale and investing proceeds to generate income</li>
+                                        <li>Providing lump sum payments to Lisa</li>
+                                    </ul>
+                                </li>
+                                <li>Trust deed can specify that Caroline's children receive nothing</li>
+                                <li>Independent trustee manages according to your wishes</li>
+                            </ol>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>Option 2: Direct Bequest with Sale Clause</h3>
+                            <p><strong>Simpler but more rigid:</strong></p>
+                            <ul>
+                                <li>Will leaves your 50% of house to Lisa directly</li>
+                                <li>Includes clause: "If Lisa and Caroline cannot agree on house arrangements within 12 months, the property must be sold"</li>
+                                <li>Lisa gets her 50%, Caroline keeps her 50%</li>
+                                <li>Caroline would need to buy out Lisa's share (~$500k based on your estimate) or sell</li>
+                            </ul>
+
+                            <h4>Risks:</h4>
+                            <ul>
+                                <li>Caroline may challenge this arrangement</li>
+                                <li>Forces a sale that might be disadvantageous timing</li>
+                                <li>Less flexible than a trust</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div className="content-section">
+                        <h2>Immediate Actions Required</h2>
+
+                        <div className="action-item">
+                            <h3>🔴 URGENT - Before Seeing Lawyer:</h3>
+                            <ol>
+                                <li><strong>Gather property title documents</strong> - Determine if Joint Tenants or Tenants in Common</li>
+                                <li><strong>Locate superannuation/pension documents</strong> - Fund name, account numbers, current beneficiary nominations</li>
+                                <li><strong>List all assets and their values:</strong>
+                                    <ul>
+                                        <li>House value (current market estimate)</li>
+                                        <li>Superannuation balance</li>
+                                        <li>Bank accounts</li>
+                                        <li>Investments</li>
+                                        <li>Vehicles</li>
+                                        <li>Other significant assets</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Document relationship with Lisa:</strong>
+                                    <ul>
+                                        <li>Years together (2001-2021?)</li>
+                                        <li>Contributions to building the $700k</li>
+                                        <li>Current nature of relationship</li>
+                                        <li>Any ongoing financial support you provide</li>
+                                        <li>Evidence of interdependency (emails, photos, shared activities)</li>
+                                    </ul>
+                                </li>
+                                <li><strong>Prepare timeline of relationships</strong></li>
+                            </ol>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>🟡 At Lawyer Meeting - Questions to Ask:</h3>
+                            <ol>
+                                <li>"Can I establish a Binding Death Benefit Nomination directing my super to Lisa? What evidence do I need?"</li>
+                                <li>"Is my house currently held as Joint Tenants or Tenants in Common? If Joint Tenants, how do I sever it?"</li>
+                                <li>"Should I establish a testamentary trust? What are the costs and ongoing management requirements?"</li>
+                                <li>"How can I minimize the risk of Caroline successfully challenging my will?"</li>
+                                <li>"What's the best way to ensure Caroline's children don't benefit from assets built with Lisa?"</li>
+                                <li>"Should I include a statement of reasons in my will explaining my decisions?"</li>
+                                <li>"What happens if Caroline refuses to cooperate with selling the house?"</li>
+                                <li>"Can I appoint Lisa as a beneficiary even though we're not in a formal relationship?"</li>
+                                <li>"What are the tax implications for Lisa receiving a large inheritance or trust income?"</li>
+                                <li>"Do I need to do anything now to protect assets, or can I wait?"</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    {showAdmin ? renderAdminSection() : (
+                        <>
+                            <div className="section-nav">
+                                <button className="btn btn-secondary" onClick={() => setUnlockingSection('caroline')}>
+                                    View Caroline Section 🔒
+                                </button>
+                                <button className="btn btn-secondary" onClick={() => setUnlockingSection('lisa')}>
+                                    View Lisa Section 🔒
+                                </button>
+                                <button className="btn btn-secondary" onClick={() => setUnlockingSection('brothers')}>
+                                    View Brothers Section 🔒
+                                </button>
+                                <button
+                                    className="btn"
+                                    onClick={() => {
+                                        setUnlockingSection('admin');
+                                        setShowAdmin(false);
+                                    }}
+                                    style={{background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)'}}
+                                >
+                                    Admin Settings ⚙️
+                                </button>
+                            </div>
+
+                            {!showAdmin && unlockingSection === 'admin' && (
+                                <div className="locked-section">
+                                    {renderPinInput('Admin Panel - Enter Master PIN')}
+                                </div>
+                            )}
+                        </>
+                    )}
+
+                    {!showAdmin && (
+                        <>
+                    {/* Caroline Section */}
+                    {!carolineUnlocked && unlockingSection === 'caroline' && (
+                        <div className="locked-section">
+                            {renderPinInput('Caroline Section - Enter PIN')}
+                        </div>
+                    )}
+
+                    {carolineUnlocked && (
+                        <div className="content-section">
+                            <h2>🔓 Caroline - Specific Instructions</h2>
+
+                            <div className="important-box">
+                                <h3>Your Intentions for Caroline:</h3>
+                                <ul>
+                                    <li><strong>Primary goal:</strong> Fair treatment without leaving her destitute</li>
+                                    <li><strong>Not destroying her life</strong> - she keeps her 50% of house equity</li>
+                                    <li><strong>But preventing her children from benefiting</strong> from assets you built with Lisa</li>
+                                </ul>
+                            </div>
+
+                            <h3>Proposed Arrangement:</h3>
+                            <div className="action-item">
+                                <p><strong>Option A: Buyout Requirement</strong></p>
+                                <ul>
+                                    <li>Caroline can keep the house if she pays Lisa $500,000 within 12 months of your death</li>
+                                    <li>This allows her to stay but requires her to take on a mortgage</li>
+                                    <li>She retains her 50% equity plus the family home</li>
+                                    <li>Fair because: She gets substantial asset, but Lisa gets compensation for her contribution to your wealth</li>
+                                </ul>
+
+                                <p><strong>Option B: Forced Sale</strong></p>
+                                <ul>
+                                    <li>If Caroline cannot or will not buy out Lisa's share, house must be sold</li>
+                                    <li>Proceeds split: Caroline gets her 50%, your 50% goes to Lisa (or trust for Lisa)</li>
+                                    <li>Caroline can use her proceeds to purchase another property</li>
+                                </ul>
+
+                                <p><strong>Option C: Trust-Based Arrangement</strong></p>
+                                <ul>
+                                    <li>Your 50% goes into testamentary trust for Lisa's benefit</li>
+                                    <li>Caroline can remain in house while:
+                                        <ul>
+                                            <li>Paying fair market rent for using Lisa's 50% OR</li>
+                                            <li>Agreeing to sell within specified timeframe</li>
+                                        </ul>
+                                    </li>
+                                    <li>Trust ensures ongoing income for Lisa without immediate disruption to Caroline</li>
+                                </ul>
+                            </div>
+
+                            <h3>Regarding Caroline's Children:</h3>
+                            <div className="important-box">
+                                <p><strong>Clear Directive:</strong> Caroline's children are to receive nothing from your estate.</p>
+                                <p><strong>Rationale to include in will:</strong></p>
+                                <ul>
+                                    <li>These assets were built during your 20-year relationship with Lisa</li>
+                                    <li>The $700k brought to your relationship with Caroline came from your time with Lisa</li>
+                                    <li>Caroline's children made no contribution to building this wealth</li>
+                                    <li>You wish to ensure Lisa, who contributed to building these assets, is properly compensated</li>
+                                </ul>
+                            </div>
+
+                            <h3>Pension Issue:</h3>
+                            <p><strong>Problem:</strong> Under Australian law, as your legal spouse, Caroline automatically receives your death benefit/pension.</p>
+                            <p><strong>Solutions to explore with lawyer:</strong></p>
+                            <ol>
+                                <li><strong>Binding Death Benefit Nomination:</strong> If it's superannuation-based, you may be able to direct it to Lisa as a financial dependant</li>
+                                <li><strong>Reversionary Pension Arrangement:</strong> Some pension types allow you to nominate who receives continuing payments</li>
+                                <li><strong>Compensatory Provision:</strong> If pension must go to Caroline, increase Lisa's share of other assets to compensate</li>
+                                <li><strong>Deed of Arrangement:</strong> Legal agreement with Caroline now (though enforceability after death is questionable)</li>
+                            </ol>
+
+                            <div className="tip-box">
+                                <h3>Recommended Language for Lawyer:</h3>
+                                <p>"I want to provide fairly for my current wife Caroline by ensuring she retains her 50% interest in the family home. However, the assets I bring to this marriage were built during my 20-year relationship with Lisa, and I wish to ensure Lisa receives the benefit of her contribution to building that wealth. I specifically exclude Caroline's children from any benefit under this will as they made no contribution to building these assets."</p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Lisa Section */}
+                    {!lisaUnlocked && unlockingSection === 'lisa' && (
+                        <div className="locked-section">
+                            {renderPinInput('Lisa Section - Enter PIN')}
+                        </div>
+                    )}
+
+                    {lisaUnlocked && (
+                        <div className="content-section">
+                            <h2>🔓 Lisa - Specific Instructions</h2>
+
+                            <div className="tip-box">
+                                <h3>Your Primary Objective:</h3>
+                                <p><strong>"Make Lisa's life as easy as possible"</strong></p>
+                                <p>She contributed 20 years to building the $700k that you brought into your relationship with Caroline. She deserves to benefit from that contribution.</p>
+                            </div>
+
+                            <h3>Proposed Provisions for Lisa:</h3>
+
+                            <div className="action-item">
+                                <h4>Option 1: Direct Inheritance (Simpler)</h4>
+                                <ul>
+                                    <li><strong>Your 50% share of house goes directly to Lisa</strong></li>
+                                    <li>Estimated value: $500,000 (adjust based on actual property value)</li>
+                                    <li>This gives Lisa either:
+                                        <ul>
+                                            <li>$500k in cash if house is sold, OR</li>
+                                            <li>50% ownership, making her Caroline's co-owner</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Advantage:</strong> Clean, simple, Lisa has full control</li>
+                                    <li><strong>Disadvantage:</strong> May force immediate sale; could be challenged by Caroline</li>
+                                </ul>
+                            </div>
+
+                            <div className="action-item">
+                                <h4>Option 2: Testamentary Trust for Lisa (RECOMMENDED)</h4>
+                                <ul>
+                                    <li><strong>Your 50% of house goes into a testamentary trust</strong></li>
+                                    <li><strong>Lisa is the primary beneficiary</strong></li>
+                                    <li>Independent trustee manages the asset</li>
+                                    <li>Trust provides Lisa with:
+                                        <ul>
+                                            <li>Regular income payments (from rent or investment returns)</li>
+                                            <li>Lump sum distributions as needed for living expenses, medical care, etc.</li>
+                                            <li>Capital over time (could distribute entire amount eventually)</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Advantages:</strong>
+                                        <ul>
+                                            <li>Protects Lisa's inheritance from creditors</li>
+                                            <li>Provides ongoing income rather than lump sum</li>
+                                            <li>Tax advantages (income taxed at Lisa's rate, not trust rate if distributed)</li>
+                                            <li>Flexibility - trustee can adapt to Lisa's changing needs</li>
+                                            <li>Harder for Caroline to challenge</li>
+                                            <li>Ensures Caroline's children never benefit</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+
+                                <h4>Trust Structure Specifics:</h4>
+                                <ul>
+                                    <li><strong>Primary beneficiary:</strong> Lisa (100% of benefits)</li>
+                                    <li><strong>Trustee:</strong> Independent person or trustee company (NOT Caroline, NOT Caroline's family)</li>
+                                    <li><strong>Purpose clause:</strong> "To provide for Lisa's financial security and quality of life for the remainder of her life"</li>
+                                    <li><strong>Distribution powers:</strong>
+                                        <ul>
+                                            <li>Regular income payments (monthly/quarterly)</li>
+                                            <li>Capital distributions for major expenses</li>
+                                            <li>Full discretion to trustee to meet Lisa's needs</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Vesting:</strong> Trust continues for Lisa's lifetime, or until capital fully distributed</li>
+                                    <li><strong>On Lisa's death:</strong> Remaining assets could go to:
+                                        <ul>
+                                            <li>Your brothers</li>
+                                            <li>Charity of Lisa's choice</li>
+                                            <li>Other beneficiaries you specify</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <h3>Pension/Superannuation for Lisa:</h3>
+                            <div className="important-box">
+                                <p><strong>Critical Action:</strong> File a Binding Death Benefit Nomination (BDBN)</p>
+                                <p>Your $4k/month pension should go to Lisa, not Caroline. This requires:</p>
+                                <ol>
+                                    <li><strong>Establishing interdependency relationship:</strong>
+                                        <ul>
+                                            <li>Document that you and Lisa have continued relationship after separation</li>
+                                            <li>Evidence of financial support you provide to Lisa</li>
+                                            <li>Proof of shared activities, emotional support</li>
+                                            <li>Regular contact and involvement in each other's lives</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Filing BDBN with your super fund:</strong>
+                                        <ul>
+                                            <li>Must be witnessed by two people (not Lisa)</li>
+                                            <li>Must be renewed every 3 years</li>
+                                            <li>Explicitly nominates Lisa as death benefit recipient</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>If BDBN not possible:</strong>
+                                        <ul>
+                                            <li>Write to super fund explaining your wish for Lisa to receive death benefit</li>
+                                            <li>Increase Lisa's share of other estate assets to compensate</li>
+                                            <li>Consider life insurance policy with Lisa as beneficiary</li>
+                                        </ul>
+                                    </li>
+                                </ol>
+                            </div>
+
+                            <h3>Ensuring Lisa's Financial Security:</h3>
+                            <div className="tip-box">
+                                <h4>Target Outcome:</h4>
+                                <p><strong>Lisa should receive approximately $500,000-700,000 worth of assets/benefits</strong></p>
+                                <p>This represents:</p>
+                                <ul>
+                                    <li>Your share of the $700k you built together</li>
+                                    <li>Fair compensation for her 20 years of contribution</li>
+                                    <li>Sufficient to provide her financial security and good quality of life</li>
+                                </ul>
+
+                                <h4>Potential Sources:</h4>
+                                <ul>
+                                    <li><strong>Your 50% of house:</strong> ~$500,000 (estimated)</li>
+                                    <li><strong>Superannuation death benefit:</strong> (if redirectable to Lisa)</li>
+                                    <li><strong>Other savings/investments:</strong> Any additional assets</li>
+                                    <li><strong>Life insurance:</strong> Consider policy with Lisa as beneficiary to supplement</li>
+                                </ul>
+                            </div>
+
+                            <h3>Instructions to Lawyer:</h3>
+                            <div className="action-item">
+                                <p><strong>Key points to communicate:</strong></p>
+                                <ul>
+                                    <li>"Lisa and I built the majority of my assets together over 20 years"</li>
+                                    <li>"The $700k I had when we separated was our joint achievement"</li>
+                                    <li>"I want to ensure Lisa has financial security for the rest of her life"</li>
+                                    <li>"I want this to be as easy as possible for Lisa - minimal legal hassle, ongoing income, and protection from challenges"</li>
+                                    <li>"A testamentary trust seems like the best way to achieve this - what do you recommend?"</li>
+                                </ul>
+                            </div>
+
+                            <div className="important-box">
+                                <h3>Statement for Will (Lawyer will refine):</h3>
+                                <p><em>"I wish to provide substantially for Lisa [full name]. Lisa and I were in a relationship for approximately 20 years during which time we jointly built significant assets. Although our relationship ended, I recognize her enormous contribution to my financial position and wish to ensure she has financial security for the remainder of her life. The assets I brought to my current marriage were built with Lisa, and it is my strong wish that she benefits from our joint efforts."</em></p>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Brothers Section */}
+                    {!brothersUnlocked && unlockingSection === 'brothers' && (
+                        <div className="locked-section">
+                            {renderPinInput('Brothers Section - Enter PIN')}
+                        </div>
+                    )}
+
+                    {brothersUnlocked && (
+                        <div className="content-section">
+                            <h2>🔓 Brothers - Specific Instructions</h2>
+
+                            <p><strong>Note:</strong> You haven't specified detailed wishes for your brothers. Here are considerations:</p>
+
+                            <h3>Potential Provisions:</h3>
+                            <div className="action-item">
+                                <h4>Option 1: Residuary Beneficiaries</h4>
+                                <ul>
+                                    <li>After Lisa's needs are met, brothers receive remaining estate</li>
+                                    <li>Could be equal shares or specified percentages</li>
+                                    <li>Simple and clear</li>
+                                </ul>
+                            </div>
+
+                            <div className="action-item">
+                                <h4>Option 2: Specific Bequests</h4>
+                                <ul>
+                                    <li>Leave specific items or amounts to each brother</li>
+                                    <li>E.g., "$10,000 to each brother" or specific personal items</li>
+                                    <li>Keeps things simple and separate from main estate</li>
+                                </ul>
+                            </div>
+
+                            <div className="action-item">
+                                <h4>Option 3: Contingent Beneficiaries</h4>
+                                <ul>
+                                    <li>Brothers receive benefits only if Lisa predeceases you or if trust assets remain after Lisa's death</li>
+                                    <li>Ensures Lisa is fully provided for first</li>
+                                    <li>Brothers benefit from any surplus</li>
+                                </ul>
+                            </div>
+
+                            <h3>Questions to Consider:</h3>
+                            <ul>
+                                <li>Do you want your brothers to receive anything immediately, or only after Lisa's needs are met?</li>
+                                <li>Are there specific items (personal effects, tools, vehicles) you want particular brothers to have?</li>
+                                <li>Should brothers share equally, or do you want different amounts?</li>
+                                <li>If using a testamentary trust for Lisa, what happens to trust assets after Lisa's death?</li>
+                                <li>Should brothers be potential trustees or executors?</li>
+                            </ul>
+
+                            <div className="tip-box">
+                                <h3>Recommended Approach:</h3>
+                                <p>Given your priorities (Lisa first, Caroline treated fairly, Caroline's children excluded):</p>
+                                <ol>
+                                    <li><strong>Primary focus:</strong> Lisa's financial security</li>
+                                    <li><strong>Secondary:</strong> Small specific bequests to brothers (e.g., $10-20k each or personal items)</li>
+                                    <li><strong>Residuary:</strong> If anything remains after Lisa's needs are met during her lifetime, brothers share equally</li>
+                                    <li><strong>Trust remainder:</strong> After Lisa's death, any remaining trust assets go to brothers equally</li>
+                                </ol>
+                                <p>This ensures Lisa is fully protected while acknowledging family connections.</p>
+                            </div>
+
+                            <h3>Executor Consideration:</h3>
+                            <div className="action-item">
+                                <p><strong>Should a brother be your executor?</strong></p>
+                                <p><strong>Advantages:</strong></p>
+                                <ul>
+                                    <li>Family member who understands your wishes</li>
+                                    <li>Can advocate for Lisa's interests</li>
+                                    <li>No professional executor fees</li>
+                                </ul>
+                                <p><strong>Disadvantages:</strong></p>
+                                <ul>
+                                    <li>Potential conflict with Caroline</li>
+                                    <li>May be difficult emotional burden</li>
+                                    <li>Requires time and legal understanding</li>
+                                </ul>
+                                <p><strong>Compromise:</strong> Professional executor/trustee company with a brother as co-executor to provide family oversight</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="content-section">
+                        <h2>Next Steps Checklist</h2>
+
+                        <div className="action-item">
+                            <h3>Before Lawyer Meeting:</h3>
+                            <ol>
+                                <li>□ Get copy of house title (check Joint Tenants vs Tenants in Common)</li>
+                                <li>□ Gather super/pension statements</li>
+                                <li>□ List all assets with current values</li>
+                                <li>□ Document history with Lisa (timeline, contributions, current relationship)</li>
+                                <li>□ Decide on specific amounts/percentages for brothers</li>
+                                <li>□ Consider who should be executor/trustee</li>
+                                <li>□ Calculate realistic house value (for $500k bequest determination)</li>
+                            </ol>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>At Lawyer Meeting:</h3>
+                            <ol>
+                                <li>□ Discuss testamentary trust vs direct bequest for Lisa</li>
+                                <li>□ Explore Binding Death Benefit Nomination for super</li>
+                                <li>□ Arrange to sever joint tenancy if needed</li>
+                                <li>□ Draft will with clear statement of reasons</li>
+                                <li>□ Establish mechanism to handle house (buyout vs forced sale)</li>
+                                <li>□ Ensure Caroline's children explicitly excluded</li>
+                                <li>□ Determine executor and trustee appointments</li>
+                                <li>□ Discuss minimizing family provision claim risk</li>
+                            </ol>
+                        </div>
+
+                        <div className="action-item">
+                            <h3>After Will is Drafted:</h3>
+                            <ol>
+                                <li>□ Review carefully - ensure all wishes reflected</li>
+                                <li>□ Execute with proper witnesses (2 people, not beneficiaries)</li>
+                                <li>□ Store original securely (lawyer's safe, safe deposit box)</li>
+                                <li>□ Give copy to executor</li>
+                                <li>□ Update BDBN with super fund</li>
+                                <li>□ Review and update every 2-3 years or when circumstances change</li>
+                                <li>□ Tell Lisa where documents are stored (but don't share PIN for this document)</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div className="important-box">
+                        <h3>Final Reminders:</h3>
+                        <ul>
+                            <li><strong>This is not a will</strong> - only a preparation document</li>
+                            <li><strong>Get legal advice</strong> - estate law is complex and state-specific</li>
+                            <li><strong>Act promptly</strong> - property title changes and BDBNs should be done soon</li>
+                            <li><strong>Keep documents secure</strong> - this contains sensitive information</li>
+                            <li><strong>Review regularly</strong> - circumstances and laws change</li>
+                            <li><strong>Communicate with Lisa</strong> - she should know your intentions without specific amounts</li>
+                            <li><strong>Don't delay</strong> - proper estate planning takes time</li>
+                        </ul>
+                    </div>
+
+                    <div className="tip-box">
+                        <h3>Document Security:</h3>
+                        <p><strong>Master PIN:</strong> 2474 (this document)</p>
+                        <p><strong>Section PINs:</strong> Known only to you</p>
+                        <p><strong>Storage:</strong> Keep this file secure - it contains your estate planning intentions</p>
+                        <p><strong>Who should have access:</strong> Consider giving the master PIN to your executor and/or Lisa</p>
+                    </div>
+
+                    <div style={{textAlign: 'center', marginTop: '40px', paddingTop: '20px', borderTop: '1px solid #e2e8f0'}}>
+                        <p style={{color: '#718096', fontSize: '14px'}}>
+                            Document created: {new Date().toLocaleDateString('en-AU')}<br/>
+                            <strong>CONFIDENTIAL - For preparation purposes only</strong><br/>
+                            Seek professional legal advice before taking any action
+                        </p>
+                    </div>
+                        </>
+                    )}
+                </div>
+            );
+        }
+
+        ReactDOM.render(<EstatePlanningGuide />, document.getElementById('root'));
+    </script>
+</body>
+</html>
